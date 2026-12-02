@@ -1,0 +1,188 @@
+/* ============================================================
+   Séance — dark forensics aesthetic
+   ============================================================ */
+
+:root {
+  --bg-base:        #0a0c0f;
+  --bg-panel:       #111318;
+  --bg-elevated:    #181b22;
+  --bg-hover:       #1e222c;
+  --bg-selected:    #1a2035;
+
+  --border:         #252830;
+  --border-bright:  #353a47;
+
+  --text-primary:   #d8dce8;
+  --text-secondary: #7c8398;
+  --text-dim:       #4a4f62;
+  --text-code:      #a8b2d8;
+
+  --accent-blue:    #4c9fff;
+  --accent-teal:    #2dd4bf;
+  --accent-purple:  #a78bfa;
+
+  /* Severity colours */
+  --sev-debug:    #4a4f62;
+  --sev-info:     #3b82f6;
+  --sev-warn:     #f59e0b;
+  --sev-error:    #ef4444;
+  --sev-critical: #dc2626;
+
+  --font-mono:  "JetBrains Mono", "Fira Code", monospace;
+  --font-sans:  "Inter", system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Scrollbars ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+/* ---- Utilities ---- */
+.mono { font-family: var(--font-mono); }
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Severity badge ---- */
+.sev {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sev-debug    { background: color-mix(in srgb, var(--sev-debug)    20%, transparent); color: var(--sev-debug);    border: 1px solid color-mix(in srgb, var(--sev-debug)    40%, transparent); }
+.sev-info     { background: color-mix(in srgb, var(--sev-info)     20%, transparent); color: var(--sev-info);     border: 1px solid color-mix(in srgb, var(--sev-info)     40%, transparent); }
+.sev-warn     { background: color-mix(in srgb, var(--sev-warn)     20%, transparent); color: var(--sev-warn);     border: 1px solid color-mix(in srgb, var(--sev-warn)     40%, transparent); }
+.sev-error    { background: color-mix(in srgb, var(--sev-error)    20%, transparent); color: var(--sev-error);    border: 1px solid color-mix(in srgb, var(--sev-error)     40%, transparent); }
+.sev-critical { background: color-mix(in srgb, var(--sev-critical) 25%, transparent); color: var(--sev-critical); border: 1px solid color-mix(in srgb, var(--sev-critical)  50%, transparent); }
+
+/* ---- Kind badge ---- */
+.kind {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+}
+
+/* ---- Focus rings ---- */
+:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* ---- Panel header ---- */
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.panel-header .count {
+  margin-left: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* ---- Loading / empty states ---- */
+.state-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-bright);
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Evidence pill ---- */
+.evidence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+}
+.evidence-pill.trace      { border-color: color-mix(in srgb, var(--accent-teal)   40%, transparent); color: var(--accent-teal); }
+.evidence-pill.temporal   { border-color: color-mix(in srgb, var(--accent-blue)   40%, transparent); color: var(--accent-blue); }
+.evidence-pill.dependency { border-color: color-mix(in srgb, var(--accent-purple) 40%, transparent); color: var(--accent-purple); }
+.evidence-pill.deploy     { border-color: color-mix(in srgb, var(--sev-warn)      40%, transparent); color: var(--sev-warn); }
+.evidence-pill.signature  { border-color: color-mix(in srgb, var(--sev-error)     40%, transparent); color: var(--sev-error); }
+
+/* ---- Keyboard hint ---- */
+.kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--border-bright);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  background: var(--bg-elevated);
+}
