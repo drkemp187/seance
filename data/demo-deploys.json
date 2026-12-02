@@ -1,0 +1,16 @@
+[
+  {
+    "sha": "d4e8a1f29c37b05e6a92d7c4f1e83b56a1c9d2e0",
+    "service": "payments-service",
+    "timestamp": "2024-03-15T14:02:11Z",
+    "author": "elena.voss",
+    "diffstat": { "added": 312, "removed": 47 }
+  },
+  {
+    "sha": "91c3a7f5d2b048e1c6a09d3f7e41b8c5a2d0e9f4",
+    "service": "auth-service",
+    "timestamp": "2024-03-15T12:30:00Z",
+    "author": "marco.reyes",
+    "diffstat": { "added": 18, "removed": 5 }
+  }
+]

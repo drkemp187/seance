@@ -1,0 +1,28 @@
+{"timestamp":"2024-03-15T12:30:05Z","level":"info","service":"auth-service","message":"Deploy 91c3a7f5 applied successfully","traceId":null,"meta":{"sha":"91c3a7f5d2b048e1c6a09d3f7e41b8c5a2d0e9f4"}}
+{"timestamp":"2024-03-15T14:02:15Z","level":"info","service":"payments-service","message":"Deploy d4e8a1f2 applied, restarting workers","meta":{"sha":"d4e8a1f29c37b05e6a92d7c4f1e83b56a1c9d2e0"}}
+{"timestamp":"2024-03-15T14:03:01Z","level":"info","service":"payments-service","message":"Worker pool initialised (8 workers)","meta":{}}
+{"timestamp":"2024-03-15T14:04:22Z","level":"warn","service":"payments-service","message":"Database connection latency elevated: avg 320ms (baseline 45ms)","traceId":"trace-a1b2c3d4","meta":{"avg_ms":320,"baseline_ms":45}}
+{"timestamp":"2024-03-15T14:05:00Z","level":"error","service":"postgres-primary","message":"Connection pool exhausted: all 100 connections active","traceId":"trace-a1b2c3d4","meta":{"pool_size":100,"active":100,"waiting":47}}
+{"timestamp":"2024-03-15T14:05:12Z","level":"error","service":"payments-service","message":"Database query timeout after 5000ms: SELECT * FROM payment_intents","traceId":"trace-a1b2c3d4","meta":{"timeout_ms":5000,"query":"SELECT * FROM payment_intents"}}
+{"timestamp":"2024-03-15T14:05:18Z","level":"error","service":"payments-service","message":"Database query timeout after 5000ms: UPDATE payment_intents SET status","traceId":"trace-b2c3d4e5","meta":{"timeout_ms":5000}}
+{"timestamp":"2024-03-15T14:05:45Z","level":"error","service":"payments-service","message":"Transaction rollback: could not acquire db connection within 3000ms","traceId":"trace-b2c3d4e5","meta":{"wait_ms":3000}}
+{"timestamp":"2024-03-15T14:06:10Z","level":"warn","service":"postgres-primary","message":"Checkpoint taking longer than 30s — heavy write load suspected","meta":{"checkpoint_duration_s":38}}
+{"timestamp":"2024-03-15T14:06:30Z","level":"error","service":"payments-service","message":"Payment processing failed: upstream db unavailable","traceId":"trace-c3d4e5f6","meta":{"error_code":"DB_UNAVAILABLE"}}
+{"timestamp":"2024-03-15T14:07:00Z","level":"error","service":"payments-service","message":"Payment processing failed: upstream db unavailable","traceId":"trace-d4e5f6a7","meta":{"error_code":"DB_UNAVAILABLE"}}
+{"timestamp":"2024-03-15T14:07:30Z","level":"error","service":"payments-service","message":"Payment processing failed: upstream db unavailable","traceId":"trace-e5f6a7b8","meta":{"error_code":"DB_UNAVAILABLE"}}
+{"timestamp":"2024-03-15T14:08:00Z","level":"critical","service":"payments-service","message":"Error rate 94% over last 60s — circuit breaker threshold exceeded","meta":{"error_rate":0.94,"threshold":0.5}}
+{"timestamp":"2024-03-15T14:08:15Z","level":"error","service":"order-service","message":"POST /orders: payment service returned 503","traceId":"trace-f6a7b8c9","meta":{"status":503,"downstream":"payments-service"}}
+{"timestamp":"2024-03-15T14:08:22Z","level":"error","service":"order-service","message":"POST /orders: payment service returned 503","traceId":"trace-a7b8c9d0","meta":{"status":503,"downstream":"payments-service"}}
+{"timestamp":"2024-03-15T14:08:35Z","level":"error","service":"api-gateway","message":"Upstream payments-service unhealthy: 503 on health check","meta":{"upstream":"payments-service","status":503}}
+{"timestamp":"2024-03-15T14:09:00Z","level":"error","service":"order-service","message":"Downstream payment service unavailable — order creation suspended","traceId":"trace-b8c9d0e1","meta":{"error_code":"PAYMENT_UNAVAILABLE"}}
+{"timestamp":"2024-03-15T14:09:30Z","level":"critical","service":"api-gateway","message":"5xx rate 68% — multiple upstream services degraded","meta":{"error_rate":0.68,"affected":["payments-service","order-service"]}}
+{"timestamp":"2024-03-15T14:10:00Z","level":"warn","service":"notification-service","message":"Order confirmation emails delayed — order-service queue stalled","meta":{"queue_depth":1240,"normal_depth":12}}
+{"timestamp":"2024-03-15T14:11:00Z","level":"error","service":"order-service","message":"Order queue depth 2800 — consumers unable to reach payments-service","meta":{"queue_depth":2800}}
+{"timestamp":"2024-03-15T14:12:00Z","level":"info","service":"payments-service","message":"On-call engineer paged: INC-20240315-001 acknowledged","meta":{"responder":"elena.voss"}}
+{"timestamp":"2024-03-15T14:15:00Z","level":"warn","service":"postgres-primary","message":"Long-running transactions detected: 23 transactions older than 60s","meta":{"long_tx_count":23}}
+{"timestamp":"2024-03-15T14:20:00Z","level":"info","service":"payments-service","message":"Initiating rollback to previous deploy 7a3c9d1e","meta":{"target_sha":"7a3c9d1ef8b2a4056c3e7d9f2b1a8c5d4e6f0123"}}
+{"timestamp":"2024-03-15T14:22:00Z","level":"info","service":"payments-service","message":"Rollback complete — monitoring error rate","meta":{"sha":"7a3c9d1ef8b2a4056c3e7d9f2b1a8c5d4e6f0123"}}
+{"timestamp":"2024-03-15T14:25:00Z","level":"info","service":"postgres-primary","message":"Connection pool returning to normal: 42/100 active","meta":{"active":42}}
+{"timestamp":"2024-03-15T14:28:00Z","level":"info","service":"payments-service","message":"Error rate recovering: 12% over last 60s","meta":{"error_rate":0.12}}
+{"timestamp":"2024-03-15T14:30:00Z","level":"info","service":"order-service","message":"Payment service healthy — resuming order processing","meta":{}}
+{"timestamp":"2024-03-15T14:35:00Z","level":"info","service":"api-gateway","message":"5xx rate normalised: 0.3% — incident resolved","meta":{"error_rate":0.003}}

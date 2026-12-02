@@ -1,0 +1,30 @@
+[
+  {
+    "rule": "payments_error_rate_high",
+    "severity": "critical",
+    "service": "payments-service",
+    "firstSeen": "2024-03-15T14:08:30Z",
+    "lastSeen": "2024-03-15T14:35:00Z"
+  },
+  {
+    "rule": "db_connection_pool_saturation",
+    "severity": "error",
+    "service": "postgres-primary",
+    "firstSeen": "2024-03-15T14:05:55Z",
+    "lastSeen": "2024-03-15T14:40:00Z"
+  },
+  {
+    "rule": "api_gateway_5xx_spike",
+    "severity": "critical",
+    "service": "api-gateway",
+    "firstSeen": "2024-03-15T14:10:00Z",
+    "lastSeen": "2024-03-15T14:35:00Z"
+  },
+  {
+    "rule": "order_service_downstream_timeout",
+    "severity": "error",
+    "service": "order-service",
+    "firstSeen": "2024-03-15T14:11:20Z",
+    "lastSeen": "2024-03-15T14:33:00Z"
+  }
+]
