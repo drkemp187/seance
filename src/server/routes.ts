@@ -57,10 +57,16 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   // Server-Sent Events: emits nodes, then edges, then hypotheses, then postmortem.
   app.get("/api/demo/stream", async (_req: FastifyRequest, reply: FastifyReply) => {
     reply.raw.setHeader("Content-Type",  "text/event-stream");
-    reply.raw.setHeader("Cache-Control", "no-cache");
+    reply.raw.setHeader("Cache-Control", "no-cache, no-transform");
     reply.raw.setHeader("Connection",    "keep-alive");
+    reply.raw.setHeader("Content-Encoding", "identity");
     reply.raw.setHeader("X-Accel-Buffering", "no");
     reply.raw.flushHeaders();
+
+    // Proxies (Cloudflare, nginx) hold a response until they see enough bytes.
+    // A 2KB SSE comment preamble forces the first flush so the client connects
+    // immediately instead of waiting for the whole reconstruction to finish.
+    reply.raw.write(`: ${" ".repeat(2048)}\n\n`);
 
     const send = (type: string, data?: unknown) => {
       const payload = data !== undefined

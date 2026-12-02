@@ -33,7 +33,36 @@ export function useReconstruction(endpoint: string, autoStart = true) {
     const es = new EventSource(endpoint);
     esRef.current = es;
 
+    // Proxies may buffer the SSE stream indefinitely (Cloudflare does). The
+    // stream is just a replay of a deterministic computation, so the same
+    // result is available from the JSON endpoint. If no event has arrived by
+    // the deadline, fall back so the pane is never stuck on a spinner.
+    let received = false;
+
+    // Fetch the deterministic result in parallel with the stream. Proxies can
+    // buffer SSE for many seconds; the JSON endpoint answers in ~1s, so the
+    // pane fills immediately and the stream only upgrades the animation.
+    void fetch(endpoint.replace(/\/stream$/, ""))
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((json: {
+          graph?: { nodes?: unknown[]; edges?: unknown[] };
+          hypotheses?: unknown[];
+          postmortem?: unknown;
+        }) => {
+          es.close();
+          setState((prev) => ({
+            ...prev,
+            nodes: (json.graph?.nodes ?? []) as ReconstructionState["nodes"],
+            edges: (json.graph?.edges ?? []) as ReconstructionState["edges"],
+            hypotheses: (json.hypotheses ?? []) as ReconstructionState["hypotheses"],
+            postmortem: (json.postmortem ?? null) as ReconstructionState["postmortem"],
+            status: "done",
+          }));
+        })
+        .catch(() => { /* leave the stream to keep trying */ });
+
     function handleEvent(type: string, raw: string) {
+      received = true;
       const data = JSON.parse(raw) as unknown;
       setState((prev) => applyEvent(prev, { type, data } as SseEvent));
     }
@@ -77,16 +106,19 @@ export function useReconstruction(endpoint: string, autoStart = true) {
 
 function applyEvent(prev: ReconstructionState, event: SseEvent): ReconstructionState {
   switch (event.type) {
-    case "node":
-      return {
-        ...prev,
-        nodes: [...prev.nodes, event.data as CausalNode],
-      };
-    case "edge":
-      return {
-        ...prev,
-        edges: [...prev.edges, event.data as Edge],
-      };
+    case "node": {
+      const node = event.data as CausalNode;
+      // A buffering proxy can deliver the whole stream after the JSON fallback
+      // already rendered it; keep the first copy so rows never duplicate.
+      if (prev.nodes.some((n) => n.id === node.id)) return prev;
+      return { ...prev, nodes: [...prev.nodes, node] };
+    }
+    case "edge": {
+      const edge = event.data as Edge;
+      const id = `${edge.from}->${edge.to}`;
+      if (prev.edges.some((e) => `${e.from}->${e.to}` === id)) return prev;
+      return { ...prev, edges: [...prev.edges, edge] };
+    }
     case "hypothesis":
       return {
         ...prev,

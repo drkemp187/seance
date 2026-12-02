@@ -88,7 +88,7 @@ export function NarrativePane({
                 className="mono"
                 style={{ fontSize: 10, color: "var(--text-dim)" }}
               >
-                {postmortem.generatedAt}
+                {formatStamp(postmortem.generatedAt)}
               </span>
             </div>
 
@@ -213,6 +213,14 @@ export function NarrativePane({
 // ---------------------------------------------------------------------------
 // Sub-components
 // ---------------------------------------------------------------------------
+
+/** Human-readable generation stamp; falls back to raw input if unparseable. */
+function formatStamp(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())} local`;
+}
 
 /**
  * Renders a timestamp label in the same local clock the EventTable uses, so the
