@@ -16,10 +16,13 @@ import { CausalGraph } from "./components/CausalGraph.js";
 import { NarrativePane } from "./components/NarrativePane.js";
 import type { CausalNode } from "./types.js";
 
-const SSE_ENDPOINT = "/api/demo/stream";
+// The GitHub Pages build sets VITE_STATIC_DEMO=1: no server exists there, so
+// the demo JSON ships beside the bundle and is fetched instead of streamed.
+const STATIC_DEMO = import.meta.env["VITE_STATIC_DEMO"] === "1";
+const SSE_ENDPOINT = STATIC_DEMO ? "./demo.json" : "/api/demo/stream";
 
 export function App() {
-  const { state, restart } = useReconstruction(SSE_ENDPOINT);
+  const { state, restart } = useReconstruction(SSE_ENDPOINT, true, STATIC_DEMO);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const nodeMap = useMemo(

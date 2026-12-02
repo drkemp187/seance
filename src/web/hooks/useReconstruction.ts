@@ -20,7 +20,11 @@ const INITIAL: ReconstructionState = {
   error: null,
 };
 
-export function useReconstruction(endpoint: string, autoStart = true) {
+export function useReconstruction(
+  endpoint: string,
+  autoStart = true,
+  staticOnly = false,
+) {
   const [state, setState] = useState<ReconstructionState>(INITIAL);
   const esRef = useRef<EventSource | null>(null);
 
@@ -29,6 +33,25 @@ export function useReconstruction(endpoint: string, autoStart = true) {
     esRef.current?.close();
 
     setState({ ...INITIAL, status: "streaming" });
+
+    if (staticOnly) {
+      // No server: the deterministic result is a static file. Same shape as
+      // the live JSON endpoint, so the reducer is unchanged.
+      void fetch(endpoint)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((json) => {
+          setState((prev) => ({
+            ...prev,
+            nodes: (json.graph?.nodes ?? []) as ReconstructionState["nodes"],
+            edges: (json.graph?.edges ?? []) as ReconstructionState["edges"],
+            hypotheses: (json.hypotheses ?? []) as ReconstructionState["hypotheses"],
+            postmortem: (json.postmortem ?? null) as ReconstructionState["postmortem"],
+            status: "done",
+          }));
+        })
+        .catch(() => setState((prev) => ({ ...prev, status: "error", error: "Demo data unavailable" })));
+      return;
+    }
 
     const es = new EventSource(endpoint);
     esRef.current = es;
@@ -90,7 +113,7 @@ export function useReconstruction(endpoint: string, autoStart = true) {
         );
       }
     };
-  }, [endpoint]);
+  }, [endpoint, staticOnly]);
 
   useEffect(() => {
     if (autoStart) start();
