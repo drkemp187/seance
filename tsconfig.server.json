@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "noEmit": false,
+    "outDir": "dist/server",
+    "module": "ESNext",
+    "moduleResolution": "node"
+  },
+  "include": ["src/server", "src/ingest", "src/causal", "src/narrate", "src/types.ts"]
+}
